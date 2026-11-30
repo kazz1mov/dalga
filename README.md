@@ -54,9 +54,9 @@ sudo apt install gir1.2-gstreamer-1.0 gir1.2-gst-plugins-base-1.0 \
 A few examples of the colors Dalga can show while music is playing.
 Click any screenshot to open it at full size.
 
-| Gold and pink | Blue and violet | Teal and green |
+| Orange and pink | Blue and violet | Teal and green |
 | --- | --- | --- |
-| [![Dalga in gold and pink](promotion/dalga-orange-pink.png)](promotion/dalga-orange-pink.png) | [![Dalga in blue and violet](promotion/dalga-blue-violet.png)](promotion/dalga-blue-violet.png) | [![Dalga in teal and green](promotion/dalga-teal-green.png)](promotion/dalga-teal-green.png) |
+| [![Dalga in orange and pink](promotion/dalga-orange-pink.png)](promotion/dalga-orange-pink.png) | [![Dalga in blue and violet](promotion/dalga-blue-violet.png)](promotion/dalga-blue-violet.png) | [![Dalga in teal and green](promotion/dalga-teal-green.png)](promotion/dalga-teal-green.png) |
 
 ### Without audio
 
