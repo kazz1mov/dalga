@@ -51,7 +51,12 @@ sudo apt install gir1.2-gstreamer-1.0 gir1.2-gst-plugins-base-1.0 \
 
 ## Preview
 
-![Dalga responding to music on a GNOME desktop](promotion/dalga-playing.png)
+Dalga can shift between palettes as tracks change. Click any screenshot to
+open it at full size.
+
+| Orange and pink | Blue and violet | Teal and green |
+| --- | --- | --- |
+| [![Dalga in orange and pink](promotion/dalga-orange-pink.png)](promotion/dalga-orange-pink.png) | [![Dalga in blue and violet](promotion/dalga-blue-violet.png)](promotion/dalga-blue-violet.png) | [![Dalga in teal and green](promotion/dalga-teal-green.png)](promotion/dalga-teal-green.png) |
 
 ## Source
 
