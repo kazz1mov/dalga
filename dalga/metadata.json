@@ -1,10 +1,11 @@
 {
   "uuid": "dalga@kazz1mov.github.io",
   "name": "Dalga",
-  "description": "Dalğa is a live wallpaper that moves with your sound. Play music to make the wave brighten and bend, pause to let it settle, and watch it blend into a new palette when your player reports a track change. Turn it on or off from the GNOME top bar.\n\nDesigned for GNOME Shell 48. Audio analysis runs locally and uses the default output. Audio response requires GStreamer with PulseAudio support.",
+  "description": "Dalğa is a live wallpaper that moves with your sound. Play music to make the wave brighten and bend, pause to let it settle, and watch it blend into a new palette when your player reports a track change. Click Dalga in the GNOME top bar to start or stop it. Right-click to choose a frame rate or turn on Quiet mode for a gentle, self-paced color cycle.\n\nDesigned for GNOME Shell 48. Audio analysis runs locally and uses the default output. Audio response requires GStreamer with PulseAudio support.",
   "shell-version": [
     "48"
   ],
   "settings-schema": "org.gnome.shell.extensions.dalga",
+  "version-name": "1.1.0",
   "url": "https://github.com/kazz1mov/dalga"
 }

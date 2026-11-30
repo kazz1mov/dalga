@@ -36,7 +36,14 @@ class DalgaController {
             const item = this._button.menu.addAction(mode.label, () => settings.set_string('frame-rate-mode', id), icon);
             this._modeItems.set(id, item);
         }
-        this._settingsId = settings.connect('changed::frame-rate-mode', () => this._updateMode());
+        this._button.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+        this._quietSwitch = new PopupMenu.PopupSwitchMenuItem('Quiet mode', settings.get_boolean('quiet-mode'));
+        this._quietSwitch.connect('toggled', (_item, state) => settings.set_boolean('quiet-mode', state));
+        this._button.menu.addMenuItem(this._quietSwitch);
+        this._settingsIds = [
+            settings.connect('changed::frame-rate-mode', () => this._updateMode()),
+            settings.connect('changed::quiet-mode', () => this._updateQuiet()),
+        ];
         this._updateMode();
 
         // Keep a primary click as the quick toggle. The menu opens on secondary click or touch.
@@ -77,10 +84,17 @@ class DalgaController {
         this._wallpaper?.setFrameRate(this._frameRate());
     }
 
+    _updateQuiet() {
+        const quiet = this._settings.get_boolean('quiet-mode');
+        this._quietSwitch.setToggleState(quiet);
+        this._wallpaper?.setQuiet(quiet);
+    }
+
     _setState(state) {
         const display = {
             off: ['media-playback-start-symbolic', 'Start Dalga'],
             ready: ['media-playback-pause-symbolic', 'Stop Dalga'],
+            quiet: ['media-playback-pause-symbolic', 'Stop Dalga (Quiet mode)'],
             waiting: ['view-refresh-symbolic', 'Stop Dalga (waiting for audio output)'],
             missing: ['dialog-warning-symbolic', 'Stop Dalga (GStreamer audio support unavailable)'],
         };
@@ -98,7 +112,8 @@ class DalgaController {
             return;
         }
         try {
-            this._wallpaper = new Wallpaper(this._path, state => this._setState(state), this._frameRate());
+            this._wallpaper = new Wallpaper(this._path, state => this._setState(state), this._frameRate(),
+                this._settings.get_boolean('quiet-mode'));
         } catch (error) {
             this._setState('off');
             Main.notify('Dalga', 'The animated wallpaper could not start. See the GNOME Shell log for details.');
@@ -107,7 +122,8 @@ class DalgaController {
     }
 
     destroy() {
-        this._settings.disconnect(this._settingsId);
+        for (const id of this._settingsIds)
+            this._settings.disconnect(id);
         this._wallpaper?.destroy();
         this._button.destroy();
     }

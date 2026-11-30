@@ -12,6 +12,8 @@ import {SoundMonitor} from './audio.js';
 import {TrackWatcher} from './tracks.js';
 
 const AUDIO_READ_INTERVAL_US = 33_000;
+const AUDIBLE_LEVEL = 0.0018;
+const QUIET_COLOR_CYCLE_SECONDS = 72;
 
 function wrapHue(hue) {
     return hue - Math.floor(hue);
@@ -60,10 +62,10 @@ class WaveEffect extends Shell.GLSLEffect {
             'cogl_color_out.rgb = waveColor(cogl_tex_coord_in[0].st) * cogl_color_out.a;', false);
     }
 
-    update(motion, geometry, colors, queueRepaint) {
-        this._uniforms ??= ['dalgaMotion', 'dalgaGeometry', 'dalgaCore', 'dalgaMist', 'dalgaEdge']
+    update(motion, geometry, colors, pulse, queueRepaint) {
+        this._uniforms ??= ['dalgaMotion', 'dalgaGeometry', 'dalgaCore', 'dalgaMist', 'dalgaEdge', 'dalgaPulse']
             .map(name => this.get_uniform_location(name));
-        const values = [motion, geometry, ...colors];
+        const values = [motion, geometry, ...colors, [pulse]];
         for (const [index, value] of values.entries())
             this.set_uniform_float(this._uniforms[index], value.length, value);
         if (queueRepaint)
@@ -72,7 +74,7 @@ class WaveEffect extends Shell.GLSLEffect {
 });
 
 export class Wallpaper {
-    constructor(path, onState, frameRate) {
+    constructor(path, onState, frameRate, quiet) {
         const [, bytes] = GLib.file_get_contents(GLib.build_filenamev([path, 'wave.glsl']));
         shaderSource = new TextDecoder().decode(bytes);
         this._backgroundEffects = new Map();
@@ -80,6 +82,7 @@ export class Wallpaper {
         this._frame = null;
         this._sound = null;
         this._trackWatcher = null;
+        this._onState = onState;
         this._timer = 0;
         this._time = Math.random() * 13;
         this._seed = Math.random() * 83 + 1;
@@ -89,6 +92,7 @@ export class Wallpaper {
         this._lastAudible = 0;
         this._measure = {level: 0, bass: 0, mid: 0, high: 0};
         this._drive = this._bass = this._treble = 0;
+        this._pulse = 0;
         this._track = '';
         this._hasPlayingPlayer = false;
         this._hue = this._targetHue = this._soundHue = 0.66;
@@ -99,17 +103,41 @@ export class Wallpaper {
                 if (this._frame)
                     this._syncBackgrounds(...this._frame, false);
             });
-            this._sound = new SoundMonitor(onState);
-            this._trackWatcher = new TrackWatcher((track, playing) => {
-                this._hasPlayingPlayer = playing;
-                if (track)
-                    this._setTrack(track);
-            });
+            this.setQuiet(quiet);
             this.setFrameRate(frameRate);
         } catch (error) {
             this.destroy();
             throw error;
         }
+    }
+
+    setQuiet(quiet) {
+        if (this._quiet === quiet)
+            return;
+        this._quiet = quiet;
+        if (quiet) {
+            this._stopAudioTracking();
+            this._onState('quiet');
+        } else {
+            this._nextAudioRead = 0;
+            this._targetHue = this._hue;
+            this._spectralMix = 0;
+            this._sound = new SoundMonitor(this._onState);
+            this._trackWatcher = new TrackWatcher((track, playing) => {
+                this._hasPlayingPlayer = playing;
+                if (track)
+                    this._setTrack(track);
+            });
+        }
+    }
+
+    _stopAudioTracking() {
+        this._sound?.destroy();
+        this._trackWatcher?.destroy();
+        this._sound = this._trackWatcher = null;
+        this._lastAudio = this._lastAudible = 0;
+        this._hasPlayingPlayer = false;
+        this._track = '';
     }
 
     setFrameRate(frameRate) {
@@ -135,7 +163,7 @@ export class Wallpaper {
         this._track = track;
     }
 
-    _syncBackgrounds(motion, colors, queueRepaint) {
+    _syncBackgrounds(motion, colors, pulse, queueRepaint) {
         const pending = [
             Main.layoutManager._backgroundGroup,
             Main.layoutManager.overviewGroup,
@@ -158,7 +186,7 @@ export class Wallpaper {
                 this._backgroundEffects.set(actor, {effect, destroyId});
             }
             this._backgroundEffects.get(actor).effect.update(
-                motion, [aspect, this._seed], colors, queueRepaint && actor.mapped);
+                motion, [aspect, this._seed], colors, pulse, queueRepaint && actor.mapped);
         }
     }
 
@@ -166,14 +194,17 @@ export class Wallpaper {
         const now = GLib.get_monotonic_time();
         const dt = Math.max(0.001, Math.min((now - this._lastTick) / 1e6, 0.10));
         this._lastTick = now;
-        if (now >= this._nextAudioRead) {
+        this._pulse *= Math.exp(-dt / 0.18);
+        if (this._sound && now >= this._nextAudioRead) {
             this._nextAudioRead = now + AUDIO_READ_INTERVAL_US;
-            const measurement = this._sound?.read(now);
+            const measurement = this._sound.read(now);
             if (measurement) {
                 this._measure = measurement;
                 this._lastAudio = now;
-                if (measurement.level >= 0.003)
+                if (measurement.level >= AUDIBLE_LEVEL) {
                     this._lastAudible = now;
+                    this._pulse = Math.max(this._pulse, measurement.onset);
+                }
             }
         }
         const audible = now - this._lastAudible < 380000 && now - this._lastAudio < 300000;
@@ -189,13 +220,17 @@ export class Wallpaper {
         }
 
         // Integrating the velocity keeps the flow phase continuous on play and pause.
-        this._time += dt * (0.15 + 0.88 * this._drive + 0.64 * this._bass);
+        this._time += dt * (0.15 + 0.88 * this._drive + 0.64 * this._bass + 0.85 * this._pulse);
         const motion = [this._time, this._drive, this._bass, this._treble];
-        const target = this._targetHue + hueDifference(this._targetHue, this._soundHue) * this._spectralMix;
-        this._hue = wrapHue(this._hue + follow(0, hueDifference(this._hue, target), dt, 0.66));
+        if (this._quiet) {
+            this._hue = wrapHue(this._hue + dt / QUIET_COLOR_CYCLE_SECONDS);
+        } else {
+            const target = this._targetHue + hueDifference(this._targetHue, this._soundHue) * this._spectralMix;
+            this._hue = wrapHue(this._hue + follow(0, hueDifference(this._hue, target), dt, 0.66));
+        }
         const colors = paletteForHue(this._hue);
-        this._frame = [motion, colors];
-        this._syncBackgrounds(motion, colors, true);
+        this._frame = [motion, colors, this._pulse];
+        this._syncBackgrounds(...this._frame, true);
     }
 
     destroy() {
@@ -208,7 +243,6 @@ export class Wallpaper {
             actor.remove_effect(effect);
         }
         this._backgroundEffects.clear();
-        this._sound?.destroy();
-        this._trackWatcher?.destroy();
+        this._stopAudioTracking();
     }
 }

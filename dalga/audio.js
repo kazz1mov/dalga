@@ -5,6 +5,8 @@ import {getMixerControl} from 'resource:///org/gnome/shell/ui/status/volume.js';
 const SAMPLE_RATE = 12000;
 const CHANNELS = 2;
 const MAX_BUFFERS = 8;
+const BANDS = ['bass', 'mid', 'high'];
+const LEVELS = ['level', ...BANDS];
 
 function filterCoefficient(frequency) {
     return 1 - Math.exp(-2 * Math.PI * frequency / SAMPLE_RATE);
@@ -68,6 +70,7 @@ export class SoundMonitor {
         this._sink = this._pipeline.get_by_name('pcm');
         this._bus = this._pipeline.get_bus();
         this._filters = Array.from({length: CHANNELS}, () => ({dc: 0, low: 0, mid: 0}));
+        this._rhythm = Object.fromEntries(BANDS.map(name => [name, {average: 0, previous: 0}]));
         return this._pipeline.set_state(Gst.State.PLAYING) !== Gst.StateChangeReturn.FAILURE;
     }
 
@@ -89,23 +92,51 @@ export class SoundMonitor {
             return this._retry(now);
 
         const power = {level: 0, bass: 0, mid: 0, high: 0};
+        const block = {level: 0, bass: 0, mid: 0, high: 0};
         let count = 0;
+        let onset = 0;
         for (let i = 0; i < MAX_BUFFERS; i++) {
             const sample = this._sink.try_pull_sample(0);
             if (!sample)
                 break;
             const buffer = sample.get_buffer();
             const bytes = buffer.extract_dup(0, buffer.get_size());
-            count += this._measure(bytes, power);
+            for (const name of LEVELS)
+                block[name] = 0;
+            const blockCount = this._measure(bytes, block);
+            if (!blockCount)
+                continue;
+            count += blockCount;
+            for (const name of LEVELS)
+                power[name] += block[name];
+            onset = Math.max(onset, this._detectOnset(block, blockCount));
         }
         if (!count)
             return now - this._lastSample > 5000000 ? this._retry(now) : null;
 
         this._lastSample = now;
         this._setState('ready');
-        for (const name of Object.keys(power))
+        for (const name of LEVELS)
             power[name] = Math.sqrt(power[name] / count);
-        return power;
+        return {...power, onset};
+    }
+
+    _detectOnset(power, count) {
+        const duration = count / CHANNELS / SAMPLE_RATE;
+        const follow = 1 - Math.exp(-duration / 0.28);
+        let onset = 0;
+        for (const name of BANDS) {
+            const band = this._rhythm[name];
+            const level = Math.sqrt(power[name] / count);
+            // Compare each band with its recent level so a steady bass note
+            // does not mask a softer attack in the mids or highs.
+            const threshold = Math.max(band.previous * 1.08, band.average * 1.10);
+            const rise = (level - threshold - 0.0007) / (0.003 + 0.65 * band.average);
+            onset = Math.max(onset, rise);
+            band.average += (level - band.average) * follow;
+            band.previous = level;
+        }
+        return Math.min(1, onset);
     }
 
     _measure(bytes, power) {

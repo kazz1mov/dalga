@@ -8,6 +8,9 @@ Dalğa is an audio-reactive live wallpaper designed for GNOME Shell. Music bring
 the wave to life, silence lets it drift, and track changes can bring in a new
 palette. Use the Dalga button in the top bar to start or stop the animation.
 
+[Version 1.1.0](https://github.com/kazz1mov/dalga/releases/tag/v1.1.0) adds frame
+rate controls, Quiet mode, softer edge light, and a more responsive rhythm.
+
 ## Install
 
 **Compatibility** · GNOME Shell 48. Tested on Debian 13. GNOME Shell is
@@ -25,10 +28,11 @@ button to start the wallpaper.
 
 1. Open the [latest GitHub release](https://github.com/kazz1mov/dalga/releases/latest)
    and select **Download Dalga (ZIP)**.
-2. Install the downloaded ZIP. For the 1.0.1 file saved in **Downloads**, run:
+2. Install or upgrade Dalga with the downloaded ZIP. For the 1.1.0 file saved in
+   **Downloads**, run:
 
    ```sh
-   gnome-extensions install "$HOME/Downloads/dalga-1.0.1.shell-extension.zip"
+   gnome-extensions install --force "$HOME/Downloads/dalga-1.1.0.shell-extension.zip"
    ```
 
 3. Sign out and back in, then turn on **Dalga** in the **Extensions** app.
@@ -48,6 +52,24 @@ GStreamer components and restart the GNOME session:
 sudo apt install gir1.2-gstreamer-1.0 gir1.2-gst-plugins-base-1.0 \
     gstreamer1.0-plugins-base gstreamer1.0-plugins-good
 ```
+
+## Frame rate and Quiet mode
+
+Right-click the **Dalga** button in the GNOME top bar to open the menu.
+
+<p align="center">
+  <img src="promotion/dalga-modes.png" alt="Dalga's GNOME top-bar menu with High, Normal, Power Saver, and Quiet mode" width="680">
+</p>
+
+| Frame rate mode | Target |
+| --- | --- |
+| High | Up to 120 FPS |
+| Normal (default) | Up to 60 FPS |
+| Power Saver | Up to 24 FPS |
+
+The target is capped by the display's refresh rate. **Quiet mode** works with
+any frame rate. The wave drifts at its own pace and gradually changes colors,
+including while music is playing.
 
 ## Preview
 

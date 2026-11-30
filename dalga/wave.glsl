@@ -5,6 +5,7 @@ uniform vec2 dalgaGeometry; // Aspect ratio and noise offset.
 uniform vec3 dalgaCore;
 uniform vec3 dalgaMist;
 uniform vec3 dalgaEdge;
+uniform float dalgaPulse;
 
 float grainHash(vec2 p) {
     vec3 v = fract(vec3(p.xyx) * 0.1031);
@@ -26,18 +27,6 @@ float veil(float d, float width) {
     return exp(-dist * dist);
 }
 
-float lightTrail(vec2 p, float angle, float reach, float width, float curl) {
-    vec2 direction = vec2(cos(angle), sin(angle));
-    float onward = dot(p, direction);
-    float across = dot(p, vec2(-direction.y, direction.x));
-    float curve = max(0.0, onward - 0.18);
-    float center = across - curl * curve * curve;
-    float body = smoothstep(0.23, 0.55, onward);
-    float tip = 1.0 - smoothstep(reach - 0.39, reach, onward);
-    return veil(center, width * (1.0 - 0.30 * smoothstep(0.54, reach, onward))) *
-        body * tip;
-}
-
 vec3 waveColor(vec2 uv) {
     float t = dalgaMotion.x * 0.81;
     float drive = dalgaMotion.y;
@@ -50,12 +39,12 @@ vec3 waveColor(vec2 uv) {
     q.y *= 0.95;
     vec2 bend = vec2(softCurrent(q * 1.65 + vec2(t * 0.46, seed)),
                      softCurrent(q * 1.72 + vec2(seed, -t * 0.39))) - 0.5;
-    q += bend * (0.64 + drive * 0.31);
+    q += bend * (0.64 + drive * 0.31 + dalgaPulse * 0.15);
     float slow = softCurrent(q * 2.4 + vec2(seed * 0.43 - t * 0.23, t * 0.31));
     float detail = softCurrent(q * 4.4 + vec2(t * 0.37, -seed * 0.54 + t * 0.29));
     float drift = softCurrent(vec2(t * 0.41, seed + 2.0)) - 0.5;
     float radius = length(q * vec2(1.22, 0.91));
-    float envelope = 0.73 + drive * 0.06 + bass * 0.12;
+    float envelope = 0.73 + drive * 0.06 + bass * 0.12 + dalgaPulse * 0.058;
     float ragged = radius + (slow - 0.5) * 0.46 + (detail - 0.5) * 0.17;
     float body = 1.0 - smoothstep(envelope - 0.18, envelope + 0.19, ragged);
     float haze = 1.0 - smoothstep(envelope - 0.10, envelope + 0.52, ragged);
@@ -76,24 +65,22 @@ vec3 waveColor(vec2 uv) {
     color += body * (dalgaMist * (0.28 + 0.20 * detail) +
                      dalgaCore * inner * (0.40 + 0.33 * drive + 0.12 * bass));
     color = mix(color, dalgaEdge * (0.72 + drive * 0.13), cap * haze * 0.84);
-    color += mix(dalgaCore, dalgaEdge, cap) * seam * body * (0.08 + drive * 0.32);
+    color += mix(dalgaCore, dalgaEdge, cap) * seam * body * (0.08 + drive * 0.32 + dalgaPulse * 0.12);
 
-    float driftA = softCurrent(vec2(t * 0.65, seed * 0.47));
-    float driftB = softCurrent(vec2(seed * 0.61, -t * 0.63));
-    float first = smoothstep(0.28, 0.73, driftA + 0.10 * bass);
-    float second = smoothstep(0.34, 0.75, driftB + 0.10 * treble);
-    float third = smoothstep(0.37, 0.79, 1.0 - driftA + drift * 0.12);
-    float reach = 0.91 + 0.28 * drive + 0.37 * bass;
-    vec2 origin = vec2(drift * 0.18, -drift * 0.15);
-    vec2 path = mix(p, q * vec2(0.88, 1.11), 0.28) - origin;
-    float trail = first * lightTrail(path, -0.72 + driftB * 1.25, reach,
-                                     0.037 + 0.012 * treble, 0.23 * (driftA - 0.5));
-    trail += second * lightTrail(path, 2.24 + driftA * 1.30, reach * 0.96,
-                                0.041, 0.30 * (driftB - 0.5));
-    trail += third * lightTrail(path, -1.97 + driftB * 1.34, reach * 0.90,
-                               0.045, 0.26 * (driftA - 0.5)) * 0.71;
-    vec3 trailColor = mix(dalgaMist, mix(dalgaCore, dalgaEdge, cap), 0.59);
-    color += trailColor * trail * smoothstep(0.035, 0.62, drive) * (0.26 + 0.20 * treble);
+    // Carry light outward from the warped edge in broad, drifting patches.
+    float edgeDistance = mix(ragged, radius, 0.35) - envelope;
+    float outward = max(edgeDistance, 0.0);
+    vec2 direction = q / max(radius, 0.001);
+    vec2 tangent = vec2(-direction.y, direction.x);
+    vec2 flow = direction + tangent * outward * (0.50 + 0.68 * drift);
+    float spread = smoothstep(0.34, 0.73,
+        softCurrent(flow * 1.62 + vec2(seed * 0.41 - t * 0.31, t * 0.38)));
+    float reach = 0.23 + 0.28 * drive + 0.37 * spread + 0.15 * bass;
+    float fade = smoothstep(-0.17, 0.20, edgeDistance) *
+        (1.0 - smoothstep(0.06, reach, outward));
+    float mist = 0.40 + 0.24 * smoothstep(0.0, reach, outward);
+    vec3 lightColor = mix(mix(dalgaCore, dalgaEdge, cap), dalgaMist, mist);
+    color += lightColor * spread * fade * smoothstep(0.035, 0.62, drive) * (0.38 + 0.14 * treble);
 
     // Small spatial dither softens gradient banding without temporal flicker.
     color += (grainHash(gl_FragCoord.xy) - 0.5) / 255.0;

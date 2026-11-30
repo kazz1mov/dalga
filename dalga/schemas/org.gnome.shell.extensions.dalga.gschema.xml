@@ -9,5 +9,9 @@
       <default>'normal'</default>
       <summary>Animation frame rate mode</summary>
     </key>
+    <key name="quiet-mode" type="b">
+      <default>false</default>
+      <summary>Let Dalga drift and change colors independently of audio</summary>
+    </key>
   </schema>
 </schemalist>
