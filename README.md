@@ -1,56 +1,69 @@
-# Dalğa
+# Dalga
 
-Dalğa is a live wallpaper for GNOME Shell that moves with your sound. It settles
-when playback goes quiet and blends into a new palette when a media player
-announces a track change. Select the Dalğa button in the top bar to turn the
-animation on or off.
+Dalğa is an audio-reactive live wallpaper designed for GNOME Shell. Music brings
+the wave to life, silence lets it drift, and track changes can bring in a new
+palette. Use the Dalga button in the top bar to start or stop the animation.
 
-## Requirements
+![Dalga responding to music on a GNOME desktop](promotion/dalga-playing.png)
 
-The initial release targets GNOME Shell 48. Audio analysis uses GStreamer
-through the PulseAudio plugin, which works with PulseAudio and with the
-PipeWire PulseAudio service. The capture device is the default output monitor.
-Audio samples are measured in memory and are never recorded or sent over the
-network. Players that publish MPRIS metadata can trigger a palette change.
+## Install
 
-On Debian 13:
+**Compatibility** · GNOME Shell 48. Tested on Debian 13. GNOME Shell is
+available on several Linux distributions. Check your version with
+`gnome-shell --version`.
+
+### GNOME Extensions
+
+Once Dalga is listed, search for **Dalga** in the
+[GNOME Extensions catalog](https://extensions.gnome.org/) and select **Install**.
+Enable Dalga in the **Extensions** app if prompted, then click its top-bar
+button to start the wallpaper.
+
+### GitHub download
+
+1. Open the [latest GitHub release](https://github.com/kazz1mov/dalga/releases/latest).
+   Follow the ZIP link in the release notes and select **Download raw file**.
+2. Install the downloaded ZIP. For the 1.0.1 file saved in **Downloads**, run:
+
+   ```sh
+   gnome-extensions install "$HOME/Downloads/dalga-1.0.1.shell-extension.zip"
+   ```
+
+3. Sign out and back in, then turn on **Dalga** in the **Extensions** app.
+   Click the Dalga button in the top bar to start it.
+
+### Audio support
+
+Audio response uses GStreamer with PulseAudio support, including PipeWire's
+PulseAudio service. The animation uses the default audio output. Music
+players that provide MPRIS track information can trigger a palette change.
+Audio samples are analyzed locally in memory.
+
+If the Dalga button shows an audio support warning on Debian 13, install the
+GStreamer components and restart the GNOME session:
 
 ```sh
 sudo apt install gir1.2-gstreamer-1.0 gir1.2-gst-plugins-base-1.0 \
     gstreamer1.0-plugins-base gstreamer1.0-plugins-good
 ```
 
-If audio support is unavailable, Dalğa displays the quiet animation and a
-warning icon appears in the top bar.
-
 ## Source
 
-- `extension.js` adds the top-bar switch and manages start and stop.
-- `wallpaper.js` animates the wallpaper and Activities backgrounds.
-- `audio.js` reads the default output and measures volume and frequency bands.
-- `tracks.js` listens for track changes on the session bus.
-- `wave.glsl` draws the wallpaper.
+- `dalga/extension.js` adds the top-bar switch and manages start and stop.
+- `dalga/wallpaper.js` animates the wallpaper and Activities backgrounds.
+- `dalga/audio.js` reads the default output and measures volume and frequency bands.
+- `dalga/tracks.js` listens for track changes on the session bus.
+- `dalga/wave.glsl` draws the wallpaper.
 
 ## Build a release
-
-Build the ZIP with Dalğa's permanent extension UUID and source URL.
 
 ```sh
 python3 pack.py dalga@kazz1mov.github.io https://github.com/kazz1mov/dalga \
     --output dalga.shell-extension.zip
 ```
 
-To test a package, install it in a GNOME 48 session, sign out and back in, and
-enable it in the Extensions app. Click the top-bar button and test playback,
-silence, track changes, Activities transitions, and turning off audio capture.
+Keep the same UUID for future uploads to GNOME Extensions. Test playback,
+silence, track changes, Activities transitions, and stopping the wallpaper
+before submitting each version.
 
-```sh
-gnome-extensions install dalga.shell-extension.zip
-```
-
-Upload the release ZIP on the GNOME Extensions website. Use the same UUID for
-later uploads so that they appear as versions of the same extension. List
-additional GNOME Shell versions after checking them.
-
-Dalğa uses the GPL-2.0-or-later license. See
-`dalga/COPYING`.
+Dalga is licensed under [GPL-2.0-or-later](dalga/COPYING).

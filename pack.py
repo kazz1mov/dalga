@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a GNOME Extensions submission from the reviewed Dalğa sources."""
+"""Build a GNOME Extensions submission from the reviewed Dalga sources."""
 
 import argparse
 import json

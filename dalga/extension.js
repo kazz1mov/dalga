@@ -13,7 +13,7 @@ class DalgaController {
     constructor(path, uuid) {
         this._path = path;
         this._wallpaper = null;
-        this._button = new PanelMenu.Button(0, 'Dalğa', true);
+        this._button = new PanelMenu.Button(0, 'Dalga', true);
         this._icon = new St.Icon({style_class: 'system-status-icon'});
         this._button.add_child(this._icon);
         this._button.connect('button-press-event', (_button, event) => {
@@ -34,10 +34,10 @@ class DalgaController {
 
     _setState(state) {
         const display = {
-            off: ['media-playback-start-symbolic', 'Start Dalğa'],
-            ready: ['media-playback-pause-symbolic', 'Stop Dalğa'],
-            waiting: ['view-refresh-symbolic', 'Stop Dalğa (waiting for audio output)'],
-            missing: ['dialog-warning-symbolic', 'Stop Dalğa (GStreamer audio support unavailable)'],
+            off: ['media-playback-start-symbolic', 'Start Dalga'],
+            ready: ['media-playback-pause-symbolic', 'Stop Dalga'],
+            waiting: ['view-refresh-symbolic', 'Stop Dalga (waiting for audio output)'],
+            missing: ['dialog-warning-symbolic', 'Stop Dalga (GStreamer audio support unavailable)'],
         };
         const [icon, label] = display[state];
         this._icon.icon_name = icon;
@@ -55,7 +55,7 @@ class DalgaController {
             this._wallpaper = new Wallpaper(this._path, state => this._setState(state));
         } catch (error) {
             this._setState('off');
-            Main.notify('Dalğa', 'The animated wallpaper could not start. See the GNOME Shell log for details.');
+            Main.notify('Dalga', 'The animated wallpaper could not start. See the GNOME Shell log for details.');
             console.error(error);
         }
     }
