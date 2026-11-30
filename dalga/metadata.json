@@ -1,0 +1,9 @@
+{
+  "uuid": "dalga@kazz1mov.github.io",
+  "name": "Dalğa",
+  "description": "A live wallpaper that moves with your sound. Play music to make it breathe, pause to let it settle, and watch its colors drift as tracks change. Toggle it from the top bar. Audio analysis runs locally and uses the default output. Requires GStreamer with the PulseAudio plugin.",
+  "shell-version": [
+    "48"
+  ],
+  "url": "https://github.com/kazz1mov/dalga"
+}
