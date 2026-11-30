@@ -51,12 +51,20 @@ sudo apt install gir1.2-gstreamer-1.0 gir1.2-gst-plugins-base-1.0 \
 
 ## Preview
 
-Dalga can shift between palettes as tracks change. Click any screenshot to
-open it at full size.
+A few examples of the colors Dalga can show while music is playing.
+Click any screenshot to open it at full size.
 
 | Orange and pink | Blue and violet | Teal and green |
 | --- | --- | --- |
 | [![Dalga in orange and pink](promotion/dalga-orange-pink.png)](promotion/dalga-orange-pink.png) | [![Dalga in blue and violet](promotion/dalga-blue-violet.png)](promotion/dalga-blue-violet.png) | [![Dalga in teal and green](promotion/dalga-teal-green.png)](promotion/dalga-teal-green.png) |
+
+### Without audio
+
+When audio goes quiet, the wave softens and keeps drifting.
+
+<p align="center">
+  <a href="promotion/dalga-quiet.png"><img src="promotion/dalga-quiet.png" alt="Dalga's softer wave without audio" width="400"></a>
+</p>
 
 ## Source
 
