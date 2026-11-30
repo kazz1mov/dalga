@@ -1,6 +1,8 @@
 # Dalga
 
-<img src="promotion/dalga-logo.png" alt="Dalğa logo" width="280">
+<p align="center">
+  <img src="promotion/dalga-logo.png" alt="Dalğa logo" width="280">
+</p>
 
 Dalğa is an audio-reactive live wallpaper designed for GNOME Shell. Music brings
 the wave to life, silence lets it drift, and track changes can bring in a new
