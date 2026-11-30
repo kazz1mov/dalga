@@ -23,8 +23,8 @@ button to start the wallpaper.
 
 ### GitHub download
 
-1. Open the [latest GitHub release](https://github.com/kazz1mov/dalga/releases/latest).
-   Follow the ZIP link in the release notes and select **Download raw file**.
+1. Open the [latest GitHub release](https://github.com/kazz1mov/dalga/releases/latest)
+   and select **Download Dalga (ZIP)**.
 2. Install the downloaded ZIP. For the 1.0.1 file saved in **Downloads**, run:
 
    ```sh
