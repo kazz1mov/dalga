@@ -8,8 +8,8 @@ Dalğa is an audio-reactive live wallpaper designed for GNOME Shell. Music bring
 the wave to life, silence lets it drift, and track changes can bring in a new
 palette. Click the Dalğa logo in the top bar for playback and mode controls.
 
-[Version 1.1.1](https://github.com/kazz1mov/dalga/releases/tag/v1.1.1) softens
-the wave's response to small sounds and brings its controls into the logo menu.
+[Dalga 1.0.0](https://github.com/kazz1mov/dalga/releases/tag/v1.0.0) includes the
+top-bar logo menu, frame rate controls, Quiet mode, and a gentler audio response.
 
 ## Install
 
@@ -28,11 +28,11 @@ logo and choose **Start Dalga**.
 
 1. Open the [latest GitHub release](https://github.com/kazz1mov/dalga/releases/latest)
    and select **Download Dalga (ZIP)**.
-2. Install or upgrade Dalga with the downloaded ZIP. For the 1.1.1 file saved in
+2. Install or upgrade Dalga with the downloaded ZIP. For the 1.0.0 file saved in
    **Downloads**, run:
 
    ```sh
-   gnome-extensions install --force "$HOME/Downloads/dalga-1.1.1.shell-extension.zip"
+   gnome-extensions install --force "$HOME/Downloads/dalga-1.0.0.shell-extension.zip"
    ```
 
 3. Sign out and back in, then turn on **Dalga** in the **Extensions** app.

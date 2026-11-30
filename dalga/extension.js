@@ -23,10 +23,10 @@ class DalgaController {
         this._settings = settings;
         this._wallpaper = null;
         this._button = new PanelMenu.Button(0, 'Dalga');
-        const wordmark = Gio.File.new_for_path(`${path}/icons/dalga-panel.png`).get_uri();
+        const wordmark = Gio.File.new_for_path(`${path}/icons/dalga-panel.svg`).get_uri();
         this._button.add_child(new St.Widget({
-            width: 54,
-            height: 18,
+            width: 42,
+            height: 16,
             y_align: Clutter.ActorAlign.CENTER,
             style: `background-image: url("${wordmark}"); background-position: center; background-size: contain;`,
         }));
