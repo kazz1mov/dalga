@@ -93,6 +93,7 @@ export class Wallpaper {
         this._measure = {level: 0, bass: 0, mid: 0, high: 0};
         this._drive = this._bass = this._treble = 0;
         this._pulse = 0;
+        this._pulseTarget = 0;
         this._track = '';
         this._hasPlayingPlayer = false;
         this._hue = this._targetHue = this._soundHue = 0.66;
@@ -194,7 +195,7 @@ export class Wallpaper {
         const now = GLib.get_monotonic_time();
         const dt = Math.max(0.001, Math.min((now - this._lastTick) / 1e6, 0.10));
         this._lastTick = now;
-        this._pulse *= Math.exp(-dt / 0.18);
+        this._pulseTarget *= Math.exp(-dt / 0.20);
         if (this._sound && now >= this._nextAudioRead) {
             this._nextAudioRead = now + AUDIO_READ_INTERVAL_US;
             const measurement = this._sound.read(now);
@@ -203,12 +204,13 @@ export class Wallpaper {
                 this._lastAudio = now;
                 if (measurement.level >= AUDIBLE_LEVEL) {
                     this._lastAudible = now;
-                    this._pulse = Math.max(this._pulse, measurement.onset);
+                    this._pulseTarget = Math.max(this._pulseTarget, measurement.onset);
                 }
             }
         }
         const audible = now - this._lastAudible < 380000 && now - this._lastAudio < 300000;
         const {level, bass, mid, high} = this._measure;
+        this._pulse = follow(this._pulse, this._pulseTarget, dt, this._pulseTarget > this._pulse ? 0.075 : 0.21);
         const targetDrive = audible ? 0.46 + meter(level, 9.0) * 0.54 : 0;
         this._drive = follow(this._drive, targetDrive, dt, audible ? 0.16 : 0.44);
         this._bass = follow(this._bass, audible ? meter(bass, 12) : 0, dt, 0.10);
@@ -220,7 +222,7 @@ export class Wallpaper {
         }
 
         // Integrating the velocity keeps the flow phase continuous on play and pause.
-        this._time += dt * (0.15 + 0.88 * this._drive + 0.64 * this._bass + 0.85 * this._pulse);
+        this._time += dt * (0.15 + 0.88 * this._drive + 0.64 * this._bass + 0.58 * this._pulse);
         const motion = [this._time, this._drive, this._bass, this._treble];
         if (this._quiet) {
             this._hue = wrapHue(this._hue + dt / QUIET_COLOR_CYCLE_SECONDS);

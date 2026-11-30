@@ -130,13 +130,13 @@ export class SoundMonitor {
             const level = Math.sqrt(power[name] / count);
             // Compare each band with its recent level so a steady bass note
             // does not mask a softer attack in the mids or highs.
-            const threshold = Math.max(band.previous * 1.08, band.average * 1.10);
-            const rise = (level - threshold - 0.0007) / (0.003 + 0.65 * band.average);
+            const threshold = Math.max(band.previous * 1.10, band.average * 1.13);
+            const rise = (level - threshold - 0.0012) / (0.004 + 0.65 * band.average);
             onset = Math.max(onset, rise);
             band.average += (level - band.average) * follow;
             band.previous = level;
         }
-        return Math.min(1, onset);
+        return Math.min(1, onset) ** 2;
     }
 
     _measure(bytes, power) {

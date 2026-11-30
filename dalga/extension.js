@@ -23,10 +23,20 @@ class DalgaController {
         this._settings = settings;
         this._wallpaper = null;
         this._button = new PanelMenu.Button(0, 'Dalga');
-        this._icon = new St.Icon({style_class: 'system-status-icon'});
-        this._button.add_child(this._icon);
+        const wordmark = Gio.File.new_for_path(`${path}/icons/dalga-panel.png`).get_uri();
+        this._button.add_child(new St.Widget({
+            width: 54,
+            height: 18,
+            y_align: Clutter.ActorAlign.CENTER,
+            style: `background-image: url("${wordmark}"); background-position: center; background-size: contain;`,
+        }));
 
         this._menuToggle = this._button.menu.addAction('Start Dalga', () => this._toggle());
+        this._audioWarning = new PopupMenu.PopupMenuItem('GStreamer audio support is unavailable', {
+            reactive: false,
+            can_focus: false,
+        });
+        this._button.menu.addMenuItem(this._audioWarning);
         this._button.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem('Frame rate'));
         this._modeItems = new Map();
         for (const [id, mode] of Object.entries(FRAME_RATE_MODES)) {
@@ -46,24 +56,12 @@ class DalgaController {
         ];
         this._updateMode();
 
-        // Keep a primary click as the quick toggle. The menu opens on secondary click or touch.
-        this._button.connect('captured-event', (_button, event) => {
-            if (event.type() !== Clutter.EventType.BUTTON_PRESS || event.get_button() !== 1)
-                return Clutter.EVENT_PROPAGATE;
-            this._button.menu.close();
-            this._toggle();
-            return Clutter.EVENT_STOP;
-        });
         this._button.connect('key-press-event', (_button, event) => {
             const key = event.get_key_symbol();
-            if (key === Clutter.KEY_Menu ||
-                (key === Clutter.KEY_F10 && (event.get_state() & Clutter.ModifierType.SHIFT_MASK))) {
-                this._button.menu.toggle();
-                return Clutter.EVENT_STOP;
-            }
-            if (![Clutter.KEY_Return, Clutter.KEY_space, Clutter.KEY_KP_Enter].includes(key))
+            if (![Clutter.KEY_Return, Clutter.KEY_space, Clutter.KEY_KP_Enter, Clutter.KEY_Menu].includes(key) &&
+                !(key === Clutter.KEY_F10 && (event.get_state() & Clutter.ModifierType.SHIFT_MASK)))
                 return Clutter.EVENT_PROPAGATE;
-            this._toggle();
+            this._button.menu.toggle();
             return Clutter.EVENT_STOP;
         });
         this._button.connect('stage-views-changed', () => this._wallpaper?.setFrameRate(this._frameRate()));
@@ -91,17 +89,16 @@ class DalgaController {
     }
 
     _setState(state) {
-        const display = {
-            off: ['media-playback-start-symbolic', 'Start Dalga'],
-            ready: ['media-playback-pause-symbolic', 'Stop Dalga'],
-            quiet: ['media-playback-pause-symbolic', 'Stop Dalga (Quiet mode)'],
-            waiting: ['view-refresh-symbolic', 'Stop Dalga (waiting for audio output)'],
-            missing: ['dialog-warning-symbolic', 'Stop Dalga (GStreamer audio support unavailable)'],
+        const labels = {
+            off: 'Dalga, stopped',
+            ready: 'Dalga, running',
+            quiet: 'Dalga, Quiet mode',
+            waiting: 'Dalga, waiting for audio output',
+            missing: 'Dalga, GStreamer audio support unavailable',
         };
-        const [icon, label] = display[state];
-        this._icon.icon_name = icon;
-        this._button.accessible_name = label;
+        this._button.accessible_name = labels[state];
         this._menuToggle.label.text = state === 'off' ? 'Start Dalga' : 'Stop Dalga';
+        this._audioWarning.visible = state === 'missing';
     }
 
     _toggle() {

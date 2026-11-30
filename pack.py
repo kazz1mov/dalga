@@ -12,7 +12,7 @@ root = Path(__file__).resolve().parent / "dalga"
 files = (
     "extension.js", "wallpaper.js", "audio.js", "tracks.js", "wave.glsl", "COPYING",
     "schemas/org.gnome.shell.extensions.dalga.gschema.xml",
-    "icons/dalga-wave-symbolic.svg", "icons/dalga-lightning-symbolic.svg",
+    "icons/dalga-wave-symbolic.svg", "icons/dalga-lightning-symbolic.svg", "icons/dalga-panel.png",
 )
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("uuid", help="Permanent extension identifier, e.g. dalga@your-name.github.io")

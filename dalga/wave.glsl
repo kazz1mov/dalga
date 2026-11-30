@@ -39,12 +39,12 @@ vec3 waveColor(vec2 uv) {
     q.y *= 0.95;
     vec2 bend = vec2(softCurrent(q * 1.65 + vec2(t * 0.46, seed)),
                      softCurrent(q * 1.72 + vec2(seed, -t * 0.39))) - 0.5;
-    q += bend * (0.64 + drive * 0.31 + dalgaPulse * 0.15);
+    q += bend * (0.64 + drive * 0.31 + dalgaPulse * 0.10);
     float slow = softCurrent(q * 2.4 + vec2(seed * 0.43 - t * 0.23, t * 0.31));
     float detail = softCurrent(q * 4.4 + vec2(t * 0.37, -seed * 0.54 + t * 0.29));
     float drift = softCurrent(vec2(t * 0.41, seed + 2.0)) - 0.5;
     float radius = length(q * vec2(1.22, 0.91));
-    float envelope = 0.73 + drive * 0.06 + bass * 0.12 + dalgaPulse * 0.058;
+    float envelope = 0.73 + drive * 0.06 + bass * 0.12 + dalgaPulse * 0.042;
     float ragged = radius + (slow - 0.5) * 0.46 + (detail - 0.5) * 0.17;
     float body = 1.0 - smoothstep(envelope - 0.18, envelope + 0.19, ragged);
     float haze = 1.0 - smoothstep(envelope - 0.10, envelope + 0.52, ragged);
@@ -65,7 +65,7 @@ vec3 waveColor(vec2 uv) {
     color += body * (dalgaMist * (0.28 + 0.20 * detail) +
                      dalgaCore * inner * (0.40 + 0.33 * drive + 0.12 * bass));
     color = mix(color, dalgaEdge * (0.72 + drive * 0.13), cap * haze * 0.84);
-    color += mix(dalgaCore, dalgaEdge, cap) * seam * body * (0.08 + drive * 0.32 + dalgaPulse * 0.12);
+    color += mix(dalgaCore, dalgaEdge, cap) * seam * body * (0.08 + drive * 0.32 + dalgaPulse * 0.08);
 
     // Carry light outward from the warped edge in broad, drifting patches.
     float edgeDistance = mix(ragged, radius, 0.35) - envelope;
