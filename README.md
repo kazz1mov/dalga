@@ -1,10 +1,10 @@
 # Dalga
 
+<img src="promotion/dalga-logo.png" alt="Dalğa logo" width="280">
+
 Dalğa is an audio-reactive live wallpaper designed for GNOME Shell. Music brings
 the wave to life, silence lets it drift, and track changes can bring in a new
 palette. Use the Dalga button in the top bar to start or stop the animation.
-
-![Dalga responding to music on a GNOME desktop](promotion/dalga-playing.png)
 
 ## Install
 
@@ -46,6 +46,10 @@ GStreamer components and restart the GNOME session:
 sudo apt install gir1.2-gstreamer-1.0 gir1.2-gst-plugins-base-1.0 \
     gstreamer1.0-plugins-base gstreamer1.0-plugins-good
 ```
+
+## Preview
+
+![Dalga responding to music on a GNOME desktop](promotion/dalga-playing.png)
 
 ## Source
 
