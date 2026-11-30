@@ -11,6 +11,8 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {SoundMonitor} from './audio.js';
 import {TrackWatcher} from './tracks.js';
 
+const AUDIO_READ_INTERVAL_US = 33_000;
+
 function wrapHue(hue) {
     return hue - Math.floor(hue);
 }
@@ -70,7 +72,7 @@ class WaveEffect extends Shell.GLSLEffect {
 });
 
 export class Wallpaper {
-    constructor(path, onState) {
+    constructor(path, onState, frameRate) {
         const [, bytes] = GLib.file_get_contents(GLib.build_filenamev([path, 'wave.glsl']));
         shaderSource = new TextDecoder().decode(bytes);
         this._backgroundEffects = new Map();
@@ -82,6 +84,7 @@ export class Wallpaper {
         this._time = Math.random() * 13;
         this._seed = Math.random() * 83 + 1;
         this._lastTick = GLib.get_monotonic_time();
+        this._nextAudioRead = 0;
         this._lastAudio = 0;
         this._lastAudible = 0;
         this._measure = {level: 0, bass: 0, mid: 0, high: 0};
@@ -102,14 +105,24 @@ export class Wallpaper {
                 if (track)
                     this._setTrack(track);
             });
-            this._timer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 33, () => {
-                this._tick();
-                return GLib.SOURCE_CONTINUE;
-            });
+            this.setFrameRate(frameRate);
         } catch (error) {
             this.destroy();
             throw error;
         }
+    }
+
+    setFrameRate(frameRate) {
+        const interval = Math.ceil(1000 / frameRate);
+        if (this._timer && this._frameInterval === interval)
+            return;
+        if (this._timer)
+            GLib.source_remove(this._timer);
+        this._frameInterval = interval;
+        this._timer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, interval, () => {
+            this._tick();
+            return GLib.SOURCE_CONTINUE;
+        });
     }
 
     _setTrack(track) {
@@ -153,12 +166,15 @@ export class Wallpaper {
         const now = GLib.get_monotonic_time();
         const dt = Math.max(0.001, Math.min((now - this._lastTick) / 1e6, 0.10));
         this._lastTick = now;
-        const measurement = this._sound?.read(now);
-        if (measurement) {
-            this._measure = measurement;
-            this._lastAudio = now;
-            if (measurement.level >= 0.003)
-                this._lastAudible = now;
+        if (now >= this._nextAudioRead) {
+            this._nextAudioRead = now + AUDIO_READ_INTERVAL_US;
+            const measurement = this._sound?.read(now);
+            if (measurement) {
+                this._measure = measurement;
+                this._lastAudio = now;
+                if (measurement.level >= 0.003)
+                    this._lastAudible = now;
+            }
         }
         const audible = now - this._lastAudible < 380000 && now - this._lastAudio < 300000;
         const {level, bass, mid, high} = this._measure;

@@ -9,7 +9,11 @@ from urllib.parse import urlparse
 from zipfile import ZIP_DEFLATED, ZipFile
 
 root = Path(__file__).resolve().parent / "dalga"
-files = ("extension.js", "wallpaper.js", "audio.js", "tracks.js", "wave.glsl", "COPYING")
+files = (
+    "extension.js", "wallpaper.js", "audio.js", "tracks.js", "wave.glsl", "COPYING",
+    "schemas/org.gnome.shell.extensions.dalga.gschema.xml",
+    "icons/dalga-wave-symbolic.svg", "icons/dalga-lightning-symbolic.svg",
+)
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("uuid", help="Permanent extension identifier, e.g. dalga@your-name.github.io")
 parser.add_argument("url", help="Public source and issue tracker URL")

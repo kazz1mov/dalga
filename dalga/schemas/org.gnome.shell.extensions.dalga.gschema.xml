@@ -1,0 +1,13 @@
+<schemalist>
+  <schema id="org.gnome.shell.extensions.dalga" path="/org/gnome/shell/extensions/dalga/">
+    <key name="frame-rate-mode" type="s">
+      <choices>
+        <choice value="normal"/>
+        <choice value="high"/>
+        <choice value="saver"/>
+      </choices>
+      <default>'normal'</default>
+      <summary>Animation frame rate mode</summary>
+    </key>
+  </schema>
+</schemalist>
